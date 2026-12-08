@@ -6,7 +6,7 @@ spring:
     # Lê variáveis do arquivo .env na raiz do projeto (se existir). Copie .env.example para .env.
     import: optional:file:.env[.properties]
   datasource:
-    url:  jdbc:postgresql://dpg-dbnila8u01pc73cs3lr0-a.oregon-postgres.render.com:5432/projeto_vivaleve?sslmode=require&channelBinding=disable
+    url:  jdbc:postgresql://dpg-dcbk3mu1egvs73di2ms0-a.oregon-postgres.render.com:5432/db_vivaleve?sslmode=require&channelBinding=disable
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
