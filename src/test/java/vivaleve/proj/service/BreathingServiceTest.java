@@ -67,10 +67,4 @@ class BreathingServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         verify(repo, never()).save(any());
     }
-
-    @Test
-    void limparApagaSoODoUsuario() {
-        service.limpar(7L);
-        verify(repo).deleteAllByUserId(7L);
-    }
 }

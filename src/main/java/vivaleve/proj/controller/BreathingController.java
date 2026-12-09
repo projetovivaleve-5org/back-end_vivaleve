@@ -47,10 +47,6 @@ public class BreathingController {
         return breathingService.estatisticas(CurrentUser.id(jwt));
     }
 
-    /** DELETE /v1/breathing/sessions — apaga o histórico (botão "Limpar"), 204. */
-    @DeleteMapping("/sessions")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void limpar(@AuthenticationPrincipal Jwt jwt) {
-        breathingService.limpar(CurrentUser.id(jwt));
-    }
+    // Não há rota para apagar o histórico de respiração: o app não oferece mais essa opção
+    // (DELETE /v1/breathing/sessions responde 405).
 }

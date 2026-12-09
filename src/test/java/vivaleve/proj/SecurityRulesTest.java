@@ -31,6 +31,7 @@ import vivaleve.proj.service.StatsService;
 import vivaleve.proj.service.UserService;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -39,6 +40,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -82,7 +84,6 @@ class SecurityRulesTest {
     void rotasProtegidasSemTokenRetornam401() throws Exception {
         mvc.perform(get("/v1/mood-logs/all")).andExpect(status().isUnauthorized());
         mvc.perform(get("/v1/mood-logs/today")).andExpect(status().isUnauthorized());
-        mvc.perform(delete("/v1/mood-logs/1")).andExpect(status().isUnauthorized());
         mvc.perform(get("/v1/stats")).andExpect(status().isUnauthorized());
         mvc.perform(get("/v1/users/me")).andExpect(status().isUnauthorized());
     }
@@ -121,21 +122,31 @@ class SecurityRulesTest {
 
     @Test
     void tokenValidoUsaOIdDoTokenEIgnoraUserIdDaUrl() throws Exception {
-        when(moodLogService.listAll(7L)).thenReturn(List.of());
+        when(moodLogService.listAll(7L, null)).thenReturn(List.of());
 
         // mesmo mandando ?userId=99, quem vale é o sub=7 do token
         mvc.perform(get("/v1/mood-logs/all?userId=99").header("Authorization", "Bearer " + validToken(7)))
                 .andExpect(status().isOk());
-        verify(moodLogService).listAll(7L);
+        verify(moodLogService).listAll(7L, null);
     }
 
     @Test
-    void registroDeOutroUsuarioRetorna404() throws Exception {
-        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Registro não encontrado"))
-                .when(moodLogService).delete(7L, 50L);
+    void listaCompletaAceitaFiltroDeData() throws Exception {
+        when(moodLogService.listAll(7L, LocalDate.of(2026, 9, 8))).thenReturn(List.of());
 
+        mvc.perform(get("/v1/mood-logs/all?from=2026-09-08").header("Authorization", "Bearer " + validToken(7)))
+                .andExpect(status().isOk());
+        verify(moodLogService).listAll(7L, LocalDate.of(2026, 9, 8));
+
+        mvc.perform(get("/v1/mood-logs/all?from=08-09-2026").header("Authorization", "Bearer " + validToken(7)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void naoExisteMaisRotaParaApagarRegistroDeHumor() throws Exception {
         mvc.perform(delete("/v1/mood-logs/50").header("Authorization", "Bearer " + validToken(7)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isMethodNotAllowed());
+        verifyNoInteractions(moodLogService);
     }
 
     @Test

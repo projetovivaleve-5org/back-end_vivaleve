@@ -52,10 +52,9 @@ class BreathingIntegrationTest {
         assertThat(breathingService.listar(ana.getId())).hasSize(3);
         assertThat(breathingService.listar(ana.getId()).get(0).id()).isIn(antiga.getId(), s2.id());
 
-        breathingService.limpar(ana.getId());
-
-        assertThat(breathingService.estatisticas(ana.getId())).isEqualTo(new BreathingStatsResponse(0, 0, 0));
+        // isolamento: a Bia só vê a sessão dela
         assertThat(breathingService.estatisticas(bia.getId())).isEqualTo(new BreathingStatsResponse(1, 1, 1));
+        assertThat(breathingService.listar(bia.getId())).hasSize(1);
         assertThat(s1.sessionDate()).isNotNull().isBeforeOrEqualTo(LocalDate.now().plusDays(1));
     }
 }

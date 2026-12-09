@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import vivaleve.proj.model.enums.Activity;
 import vivaleve.proj.model.enums.MoodType;
 import vivaleve.proj.service.MoodLogService;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
@@ -52,9 +54,16 @@ public class MoodLogController {
         return service.history(CurrentUser.id(jwt), pageable);
     }
 
+    /**
+     * GET /v1/mood-logs/all[?from=AAAA-MM-DD] — todos os registros do usuário, do mais recente
+     * para o mais antigo. Com {@code from}, só os de {@code logDate >= from} (a aba Histórico
+     * do app pede os últimos 3 meses).
+     */
     @GetMapping("/all")
-    public List<MoodLogDto.MoodLogResponse> listAll(@AuthenticationPrincipal Jwt jwt) {
-        return service.listAll(CurrentUser.id(jwt));
+    public List<MoodLogDto.MoodLogResponse> listAll(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from) {
+        return service.listAll(CurrentUser.id(jwt), from);
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -76,10 +85,7 @@ public class MoodLogController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
-        service.delete(CurrentUser.id(jwt), id);
-        return ResponseEntity.noContent().build();
-    }
+    // Não há rota para apagar registro de humor: o histórico não pode ser apagado pelo app
+    // (DELETE /v1/mood-logs/{id} responde 405).
 }
 

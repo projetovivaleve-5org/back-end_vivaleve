@@ -68,12 +68,16 @@ public class MoodLogService {
                 .toList();
     }
 
+    /** Registros do usuário (mais recentes primeiro); com {@code from}, só os de logDate >= from. */
     @Transactional(readOnly = true)
-    public List<MoodLogDto.MoodLogResponse> listAll(Long userId) {
+    public List<MoodLogDto.MoodLogResponse> listAll(Long userId, LocalDate from) {
         if (!userRepository.existsById(userId)) {
             throw new NotFoundException("Usuário não encontrado");
         }
-        return moodLogRepository.findByUserIdOrderByLogDateDesc(userId)
+        List<MoodLogEntity> logs = from == null
+                ? moodLogRepository.findByUserIdOrderByLogDateDesc(userId)
+                : moodLogRepository.findByUserIdAndLogDateGreaterThanEqualOrderByLogDateDesc(userId, from);
+        return logs
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -106,11 +110,6 @@ public class MoodLogService {
         }
 
         return toResponse(moodLogRepository.save(log));
-    }
-
-    @Transactional
-    public void delete(Long userId, Long id) {
-        moodLogRepository.delete(findOwned(userId, id));
     }
 
     // ---- helpers ----
