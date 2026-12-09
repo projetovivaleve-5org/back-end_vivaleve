@@ -1,6 +1,7 @@
 package vivaleve.proj.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import vivaleve.proj.dto.HistoryDto;
 import vivaleve.proj.service.HistoryService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -17,13 +19,15 @@ public class HistoryController {
 
     private final HistoryService service;
 
+    /** GET /api/history/summary[?from=AAAA-MM-DD] — com from, totalRecords conta só a partir dessa data. */
     @GetMapping("/summary")
     public HistoryDto.SummaryResponse summary(
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from) {
 
         Long userId = Long.valueOf(jwt.getSubject());
 
-        return service.summary(userId);
+        return service.summary(userId, from);
     }
 
     @GetMapping("/evolution")

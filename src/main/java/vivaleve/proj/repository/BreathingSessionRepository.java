@@ -1,7 +1,6 @@
 package vivaleve.proj.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -23,9 +22,4 @@ public interface BreathingSessionRepository extends JpaRepository<BreathingSessi
     /** Soma dos segundos de todas as sessões do usuário (0 se não tiver nenhuma). */
     @Query("select coalesce(sum(s.durationSeconds), 0) from BreathingSessionEntity s where s.user.id = :userId")
     long sumDurationSecondsByUserId(@Param("userId") Long userId);
-
-    /** Apaga o histórico do usuário (botão "Limpar" da tela). Devolve quantas foram apagadas. */
-    @Modifying
-    @Query("delete from BreathingSessionEntity s where s.user.id = :userId")
-    int deleteAllByUserId(@Param("userId") Long userId);
 }

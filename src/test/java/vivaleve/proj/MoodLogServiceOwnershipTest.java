@@ -35,10 +35,8 @@ class MoodLogServiceOwnershipTest {
         var req = new MoodLogDto.MoodLogRequest(MoodType.values()[0], null, null);
 
         assertThrows(NotFoundException.class, () -> service.update(7L, 50L, req, null));
-        assertThrows(NotFoundException.class, () -> service.delete(7L, 50L));
 
         verify(repo, never()).save(any());
-        verify(repo, never()).delete(any());
 
     }
 

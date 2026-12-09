@@ -79,7 +79,6 @@ class BreathingControllerTest {
     void semTokenDa401() throws Exception {
         mvc.perform(get("/v1/breathing/stats")).andExpect(status().isUnauthorized());
         mvc.perform(get("/v1/breathing/sessions")).andExpect(status().isUnauthorized());
-        mvc.perform(delete("/v1/breathing/sessions")).andExpect(status().isUnauthorized());
         mvc.perform(post("/v1/breathing/sessions").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"technique\": \"3-4-5\", \"cycles\": 5, \"durationSeconds\": 60}"))
                 .andExpect(status().isUnauthorized());
@@ -120,16 +119,21 @@ class BreathingControllerTest {
     }
 
     @Test
-    void listarELimparUsamODonoDoToken() throws Exception {
+    void listarUsaODonoDoToken() throws Exception {
         when(breathingService.listar(7L)).thenReturn(List.of(sessao()));
 
         mvc.perform(get("/v1/breathing/sessions").param("userId", "99").header("Authorization", auth()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].cycles").value(5));
-        mvc.perform(delete("/v1/breathing/sessions").header("Authorization", auth()))
-                .andExpect(status().isNoContent());
 
         verify(breathingService).listar(7L);
-        verify(breathingService).limpar(7L);
+    }
+
+    @Test
+    void naoExisteMaisRotaParaApagarOHistorico() throws Exception {
+        mvc.perform(delete("/v1/breathing/sessions").header("Authorization", auth()))
+                .andExpect(status().isMethodNotAllowed());
+
+        verifyNoInteractions(breathingService);
     }
 }

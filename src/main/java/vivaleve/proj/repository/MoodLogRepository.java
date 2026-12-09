@@ -30,6 +30,10 @@ public interface MoodLogRepository extends JpaRepository<MoodLogEntity, Long> {
     @EntityGraph(attributePaths = "user")
     List<MoodLogEntity> findByUserIdOrderByLogDateDesc(Long userId);
 
+    // Lista a partir de uma data (aba Histórico: últimos 3 meses)
+    @EntityGraph(attributePaths = "user")
+    List<MoodLogEntity> findByUserIdAndLogDateGreaterThanEqualOrderByLogDateDesc(Long userId, LocalDate from);
+
     // Histórico: busca datas distintas dos registros
     @Query("""
             SELECT DISTINCT m.logDate
@@ -41,6 +45,9 @@ public interface MoodLogRepository extends JpaRepository<MoodLogEntity, Long> {
 
     // Histórico: conta todos os registros do usuário
     long countByUserId(Long userId);
+
+    // Histórico: conta os registros a partir de uma data
+    long countByUserIdAndLogDateGreaterThanEqual(Long userId, LocalDate from);
 
     // Histórico: busca registros dentro de um período
     List<MoodLogEntity> findByUserIdAndLogDateBetweenOrderByLogDateAscCreatedAtAsc(

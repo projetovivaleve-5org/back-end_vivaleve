@@ -75,12 +75,6 @@ public class BreathingService {
                 Math.round(segundos / 60.0));
     }
 
-    /** Apaga todo o histórico de respiração do usuário. */
-    @Transactional
-    public void limpar(Long userId) {
-        sessionRepository.deleteAllByUserId(userId);
-    }
-
     private LocalDate hoje() {
         return LocalDate.now(clock.withZone(ZONE));
     }

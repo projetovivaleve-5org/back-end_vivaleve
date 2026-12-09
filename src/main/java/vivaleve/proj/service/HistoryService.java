@@ -25,14 +25,20 @@ public class HistoryService {
     private final MoodLogRepository moodLogRepository;
     private final BreathingSessionRepository breathingSessionRepository;
 
+    /**
+     * Resumo do histórico. Com {@code from}, o total de registros conta só os de logDate >= from;
+     * as sequências e as sessões de respiração não mudam.
+     */
     @Transactional(readOnly = true)
-    public HistoryDto.SummaryResponse summary(Long userId) {
+    public HistoryDto.SummaryResponse summary(Long userId, LocalDate from) {
 
         List<LocalDate> datesDesc =
                 moodLogRepository.findDistinctDates(userId);
 
         return new HistoryDto.SummaryResponse(
-                moodLogRepository.countByUserId(userId),
+                from == null
+                        ? moodLogRepository.countByUserId(userId)
+                        : moodLogRepository.countByUserIdAndLogDateGreaterThanEqual(userId, from),
                 currentStreak(datesDesc, LocalDate.now(ZONE)),
                 bestStreak(datesDesc),
                 breathingSessionRepository.countByUser_Id(userId)
